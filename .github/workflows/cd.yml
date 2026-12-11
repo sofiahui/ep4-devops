@@ -79,3 +79,6 @@ jobs:
 
       - name: Desplegar manifiestos con las imagenes de este commit
         run: bash scripts/desplegar-k8s.sh
+
+      - name: Actualizar dashboard y alarmas de CloudWatch
+        run: bash scripts/cloudwatch.sh
