@@ -5,6 +5,6 @@ for i in $(seq 1 200); do
   curl -s -o /dev/null -w "GET productos %{http_code}\n" "http://$GW/api/productos"
   curl -s -o /dev/null -w "POST pedido %{http_code}\n" -X POST "http://$GW/pedidos" \
     -H "Content-Type: application/json" \
-    -d "{\"producto_id\": $((RANDOM % 4 + 1)), \"cantidad\": 1}"
+    -d "{\"producto_id\": $((RANDOM % 3 + 1)), \"cantidad\": 1}"
   sleep 1
 done
