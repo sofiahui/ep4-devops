@@ -1,0 +1,22 @@
+# Autoescalado de ms-pedidos: sube de 2 a 4 replicas si la CPU pasa el 70%.
+# ms-productos no escala porque guarda el stock en memoria (1 sola replica).
+# Necesita metrics-server en el cluster (addon en eks/cluster.yaml).
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: ms-pedidos
+  namespace: tienda
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: ms-pedidos
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
