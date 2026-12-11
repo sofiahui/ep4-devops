@@ -1,0 +1,27 @@
+# Dependabot revisa cada semana si hay versiones nuevas o vulnerables
+# y abre pull requests hacia develop.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /ms-productos-java
+    target-branch: develop
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: pip
+    directory: /ms-pedidos-python
+    target-branch: develop
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directories: [/ms-productos-java, /ms-pedidos-python]
+    target-branch: develop
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
