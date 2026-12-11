@@ -129,7 +129,7 @@ _Claude: nos ayudó con el paso a paso detallado, ya que muchas veces nos sentim
 ## Reflexiones personales
 
 ### Bastián Millañir
-_Esta evaluación me ayudó mucho a conocer y practicar más de los Pipelines CI/CD que se pueden configurar en Actions. Si bien yo trabajo como desarollador, y veo a diario los Actions que se ejecutan por mis PR, nunca había puesto tan en práctica la realización de archivos yml. En general el ramo me gustó harto, porque aspiro a ser un desarrollador integral DevOps con todo el avance de la IA que hay actualmente. Mis colegas desarrolladores del trabajo ya nadie programa ni se sienta a codificar, por lo que noto y veo es solo orquestación de agentes y de GitHub. _
+_Esta evaluación me ayudó mucho a conocer y practicar más de los Pipelines CI/CD que se pueden configurar en Actions. Si bien yo trabajo como desarollador, y veo a diario los Actions que se ejecutan por mis PR, nunca había puesto tan en práctica la realización de archivos yml. En general el ramo me gustó harto, porque aspiro a ser un desarrollador integral DevOps con todo el avance de la IA que hay actualmente. Mis colegas desarrolladores del trabajo ya nadie programa ni se sienta a codificar, por lo que noto y veo es solo orquestación de agentes y de GitHub._
 
 ### Sofía Huichulef
 _(Completar sin IA.)_  PENDIENTE
