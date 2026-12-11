@@ -23,4 +23,5 @@ addons:
   - name: vpc-cni
   - name: coredns
   - name: kube-proxy
+  - name: metrics-server                    # necesario para el autoescalado (HPA)
   - name: amazon-cloudwatch-observability   # Container Insights (IE4)
