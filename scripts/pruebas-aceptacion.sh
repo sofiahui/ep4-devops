@@ -1,9 +1,11 @@
 #!/bin/bash
 # Pruebas de aceptacion: validan el flujo de negocio completo contra un entorno desplegado.
 # Si alguna falla, el script termina con error y el pipeline NO despliega a produccion.
-# Uso: bash scripts/pruebas-aceptacion.sh http://localhost:8080
+# Uso con Istio (una sola URL):      bash scripts/pruebas-aceptacion.sh http://localhost:8080
+# Uso en el pipeline (dos URLs):      bash scripts/pruebas-aceptacion.sh http://localhost:8081 http://localhost:8000
 set -u
 BASE_URL="${1:-http://localhost:8080}"
+PEDIDOS_URL="${2:-$BASE_URL}"
 RESPUESTA=$(mktemp)
 FALLAS=0
 
@@ -16,12 +18,17 @@ done
 
 # verificar <nombre> <codigo esperado> <metodo> <ruta> [cuerpo JSON]
 verificar() {
-  local nombre="$1" esperado="$2" metodo="$3" ruta="$4" cuerpo="${5:-}" codigo
+  local nombre="$1" esperado="$2" metodo="$3" ruta="$4" cuerpo="${5:-}" codigo url
+  # Las rutas de ms-pedidos van a PEDIDOS_URL, el resto a ms-productos
+  case "$ruta" in
+    /pedidos*|/health) url="$PEDIDOS_URL$ruta" ;;
+    *) url="$BASE_URL$ruta" ;;
+  esac
   if [ -n "$cuerpo" ]; then
-    codigo=$(curl -s -o "$RESPUESTA" -w "%{http_code}" -X "$metodo" "$BASE_URL$ruta" \
+    codigo=$(curl -s -o "$RESPUESTA" -w "%{http_code}" -X "$metodo" "$url" \
       -H "Content-Type: application/json" -d "$cuerpo")
   else
-    codigo=$(curl -s -o "$RESPUESTA" -w "%{http_code}" -X "$metodo" "$BASE_URL$ruta")
+    codigo=$(curl -s -o "$RESPUESTA" -w "%{http_code}" -X "$metodo" "$url")
   fi
   if [ "$codigo" = "$esperado" ]; then
     echo "OK    $nombre ($codigo)"

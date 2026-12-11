@@ -1,0 +1,81 @@
+# CD: se ejecuta cuando se hace merge a main (el codigo ya paso el CI en el PR).
+# 1) Publica las imagenes en Docker Hub con el SHA del commit (trazabilidad).
+# 2) Corre las pruebas de aceptacion con esas imagenes.
+# 3) Despliega en Kubernetes (EKS), solo si alguien lo aprueba en el environment "produccion".
+name: CD
+
+on:
+  push:
+    branches: [main]
+
+env:
+  DOCKERHUB_USER: sofiauwu
+  IMG_PRODUCTOS: sofiauwu/ms-productos:${{ github.sha }}
+  IMG_PEDIDOS: sofiauwu/ms-pedidos:${{ github.sha }}
+
+jobs:
+  publicar:
+    name: Publicar imagen en Docker Hub
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { servicio: ms-productos, carpeta: ms-productos-java }
+          - { servicio: ms-pedidos, carpeta: ms-pedidos-python }
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pruebas unitarias dentro del contenedor
+        run: |
+          docker build --target test -t ${{ matrix.servicio }}:test ${{ matrix.carpeta }}
+          docker run --rm ${{ matrix.servicio }}:test
+
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ env.DOCKERHUB_USER }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Construir y subir imagen (solo si las pruebas pasaron)
+        run: |
+          IMAGEN=${{ env.DOCKERHUB_USER }}/${{ matrix.servicio }}
+          docker build -t $IMAGEN:${{ github.sha }} -t $IMAGEN:latest ${{ matrix.carpeta }}
+          docker push $IMAGEN:${{ github.sha }}
+          docker push $IMAGEN:latest
+
+  aceptacion:
+    name: Pruebas de aceptacion
+    needs: publicar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Levantar los dos microservicios
+        run: |
+          docker network create tienda
+          docker run -d --name ms-productos --network tienda -p 8081:8081 $IMG_PRODUCTOS
+          docker run -d --name ms-pedidos --network tienda -p 8000:8000 \
+            -e PRODUCTOS_URL=http://ms-productos:8081 $IMG_PEDIDOS
+
+      - name: Ejecutar pruebas de aceptacion
+        run: bash scripts/pruebas-aceptacion.sh http://localhost:8081 http://localhost:8000
+
+  desplegar:
+    name: Desplegar en produccion (EKS)
+    needs: aceptacion
+    runs-on: ubuntu-latest
+    environment: produccion   # requiere aprobacion manual (configurado en GitHub)
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: us-east-1
+
+      - name: Conectar kubectl al cluster
+        run: aws eks update-kubeconfig --name tienda-cluster --region us-east-1
+
+      - name: Desplegar manifiestos con las imagenes de este commit
+        run: bash scripts/desplegar-k8s.sh
