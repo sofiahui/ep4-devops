@@ -124,7 +124,7 @@ Cada semana revisa las dependencias de Maven, pip, Docker y Actions, y abre PRs 
 
 ## Uso de IA
 
-_Claude: nos ayudó con el paso a paso detallado, ya que muchas veces nos sentimos perdidos dentro de la realización del Examen Transversal. Y además nos ayudó con las configuraciones de Sonar Cloud, y a poner bonito este README, para que se viera mucho más profesional._
+_Claude: nos ayudó con el paso a paso detallado, ya que muchas veces nos sentimos perdidos dentro de la realización del Examen Transversal. Y además nos ayudó con las configuraciones de Sonar Cloud, y a poner bonito este README, para que se viera mucho más profesional. Además para revisar el repositorio contra la pauta, para verificar el correcto avance._
 
 ## Reflexiones personales
 
