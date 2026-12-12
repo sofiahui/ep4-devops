@@ -14,3 +14,4 @@ kubectl apply -f "$TMP"/
 kubectl rollout status deployment/ms-productos -n tienda --timeout=300s
 kubectl rollout status deployment/ms-pedidos -n tienda --timeout=180s
 kubectl get pods -n tienda -o wide
+kubectl get hpa -n tienda
