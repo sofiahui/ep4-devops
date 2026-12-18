@@ -30,7 +30,7 @@ jobs:
           docker build --target test -t ${{ matrix.servicio }}:test ${{ matrix.carpeta }}
           docker run --rm ${{ matrix.servicio }}:test
 
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@v4
         with:
           username: ${{ env.DOCKERHUB_USER }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
